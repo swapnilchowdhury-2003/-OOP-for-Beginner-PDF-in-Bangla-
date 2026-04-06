@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Exception Handling — সম্পূর্ণ নোট</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #161b27;
+    --surface2: #1e2537;
+    --border: #2a3349;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --code-bg: #0d1117;
+    --keyword: #ff7b72;
+    --string: #a5d6ff;
+    --comment: #8b949e;
+    --type: #ffa657;
+    --number: #79c0ff;
+    --method: #d2a8ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans Bengali', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+
+  /* ---- HEADER ---- */
+  .header {
+    background: linear-gradient(135deg, #0f1117 0%, #1a1f35 50%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 40px 50px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(79,142,247,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 100px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .subject-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(79,142,247,0.1);
+    border: 1px solid rgba(79,142,247,0.3);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #e2e8f0 30%, #4f8ef7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header-sub {
+    color: var(--text2);
+    font-size: 14px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .header-sub span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent3); display: inline-block; }
+
+  /* ---- LAYOUT ---- */
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 30px; }
+
+  /* ---- SECTION ---- */
+  .section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(79,142,247,0.1);
+    border: 1px solid rgba(79,142,247,0.25);
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ---- CARDS ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 600px) { .card-grid { grid-template-columns: 1fr; } }
+
+  .card-accent { border-left: 3px solid var(--accent); }
+  .card-green  { border-left: 3px solid var(--accent3); }
+  .card-purple { border-left: 3px solid var(--accent2); }
+  .card-amber  { border-left: 3px solid var(--accent4); }
+  .card-red    { border-left: 3px solid var(--accent5); }
+
+  .card h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .card p { color: var(--text2); font-size: 14px; line-height: 1.7; }
+
+  /* ---- CALLOUT ---- */
+  .callout {
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .callout-blue  { background: rgba(79,142,247,0.08); border: 1px solid rgba(79,142,247,0.2); }
+  .callout-green { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); }
+  .callout-amber { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
+  .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+  .callout p { font-size: 14px; color: var(--text2); line-height: 1.7; }
+  .callout strong { color: var(--text); }
+
+  /* ---- TABLE ---- */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead tr { background: var(--surface2); }
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  td { padding: 11px 16px; color: var(--text2); vertical-align: top; }
+  td:first-child { font-family: 'JetBrains Mono', monospace; color: var(--keyword); font-size: 13px; }
+
+  /* ---- CODE BLOCK ---- */
+  .code-wrap {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .code-header {
+    background: var(--surface2);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .code-dots { display: flex; gap: 6px; }
+  .code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+  .code-dots .r { background: #ff5f57; }
+  .code-dots .y { background: #febc2e; }
+  .code-dots .g { background: #28c840; }
+  pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #c9d1d9;
+  }
+  .kw { color: var(--keyword); font-weight: 600; }
+  .ty { color: var(--type); }
+  .st { color: var(--string); }
+  .cm { color: var(--comment); font-style: italic; }
+  .nm { color: var(--number); }
+  .mt { color: var(--method); }
+  .cl { color: #ffa657; }
+
+  /* ---- HIERARCHY TREE ---- */
+  .tree {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 2;
+  }
+  .tree .root { color: var(--accent5); font-weight: 600; }
+  .tree .branch1 { color: var(--accent4); padding-left: 20px; }
+  .tree .branch2 { color: var(--accent3); padding-left: 40px; }
+  .tree .branch3 { color: var(--accent); padding-left: 60px; }
+  .tree .note-t { color: var(--text3); font-size: 11px; }
+
+  /* ---- DIFF TABLE (throw vs throws) ---- */
+  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  @media (max-width: 600px) { .diff-grid { grid-template-columns: 1fr; } }
+  .diff-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .diff-card.throw { border-top: 3px solid var(--accent5); }
+  .diff-card.throws { border-top: 3px solid var(--accent4); }
+  .diff-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .diff-card.throw .diff-label { color: var(--accent5); }
+  .diff-card.throws .diff-label { color: var(--accent4); }
+  .diff-card ul { padding-left: 18px; color: var(--text2); font-size: 13.5px; line-height: 2; }
+
+  /* ---- OUTPUT BOX ---- */
+  .output {
+    background: #0a0d14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent3);
+    margin-top: 10px;
+  }
+  .output-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  /* ---- DIVIDER ---- */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+  /* ---- SUMMARY TABLE ---- */
+  .summary-table td:first-child { color: var(--accent3); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+  /* ---- CT BANNER ---- */
+  .ct-banner {
+    background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(239,68,68,0.08));
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .ct-icon { font-size: 28px; flex-shrink: 0; }
+  .ct-banner h3 { color: var(--accent4); font-size: 15px; margin-bottom: 4px; }
+  .ct-banner p { color: var(--text2); font-size: 13.5px; line-height: 1.6; }
+
+  /* ---- FOOTER ---- */
+  .footer {
+    text-align: center;
+    padding: 40px;
+    color: var(--text3);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Print */
+  @media print {
+    body { background: white; color: black; }
+    .header { background: #1a237e; color: white; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div style="max-width:900px; margin:0 auto; position:relative; z-index:1;">
+    <div class="subject-tag">OOP — Java Programming</div>
+    <h1>Exception Handling</h1>
+    <div class="header-sub">
+      <span><span class="dot"></span> Tutorial 140, 141, 142</span>
+      <span><span class="dot" style="background:var(--accent4)"></span> CT-2 প্রস্তুতি</span>
+      <span><span class="dot" style="background:var(--accent2)"></span> সম্পূর্ণ নোট</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- SECTION 1 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <h2>Exception কী?</h2>
+    </div>
+    <p style="color:var(--text2); margin-bottom:16px;">প্রোগ্রাম <strong style="color:var(--text)">চলার সময় (Runtime)</strong> যদি এমন কোনো অস্বাভাবিক পরিস্থিতি তৈরি হয় যা স্বাভাবিক কাজ ব্যাহত করে, তাকে <strong style="color:var(--accent)">Exception</strong> বলে। এটি Compile-time এ ধরা পড়ে না, Runtime এ ধরা পড়ে।</p>
+    <div class="card-grid">
+      <div class="card card-red"><h3>ArithmeticException</h3><p>কোনো সংখ্যাকে ০ দিয়ে ভাগ করলে</p></div>
+      <div class="card card-amber"><h3>NullPointerException</h3><p>null ভ্যারিয়েবল নিয়ে কাজ করলে</p></div>
+      <div class="card card-accent"><h3>ArrayIndexOutOfBoundsException</h3><p>অ্যারের সীমার বাইরে গেলে</p></div>
+      <div class="card card-green"><h3>NumberFormatException</h3><p>"abc" কে সংখ্যায় রূপান্তর করতে গেলে</p></div>
+      <div class="card card-purple"><h3>FileNotFoundException</h3><p>ফাইল না থাকলে</p></div>
+      <div class="card card-red"><h3>StringIndexOutOfBoundsException</h3><p>String এর সীমার বাইরে গেলে</p></div>
+    </div>
+    <div class="callout callout-blue">
+      <span class="callout-icon">💡</span>
+      <p>Exception handle না করলে প্রোগ্রাম সেখানেই <strong>crash</strong> করে। Handle করলে প্রোগ্রাম বন্ধ না হয়ে <strong>সুন্দরভাবে চলতে থাকে।</strong> এটি গাড়ির <strong>Airbag</strong> এর মতো।</p>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <h2>Exception Hierarchy</h2>
+    </div>
+    <div class="tree">
+      <div class="root">Throwable</div>
+      <div class="branch1">├── Error <span class="note-t">← recover করা যায় না (StackOverflow)</span></div>
+      <div class="branch1">└── Exception <span class="note-t">← আমরা handle করতে পারি</span></div>
+      <div class="branch2">├── Checked Exception <span class="note-t">← Compile time এ ধরা পড়ে</span></div>
+      <div class="branch2">└── Unchecked / RuntimeException <span class="note-t">← Runtime এ ধরা পড়ে</span></div>
+      <div class="branch3">├── ArithmeticException</div>
+      <div class="branch3">├── NullPointerException</div>
+      <div class="branch3">├── ArrayIndexOutOfBoundsException</div>
+      <div class="branch3">└── NumberFormatException</div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <h2>৫টি প্রধান Keywords</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Keyword</th><th>কাজ</th><th>কোথায় বসে</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>try</td><td>ভুল হওয়ার সম্ভাবনার কোড এই ব্লকে রাখা হয়</td><td>মেথডের ভেতরে</td></tr>
+          <tr><td>catch</td><td>ভুল ধরে ফেলে এবং সমাধান দেয়</td><td>try-এর পরে</td></tr>
+          <tr><td>finally</td><td>ভুল হোক বা না হোক, সবসময় চলে</td><td>catch-এর পরে</td></tr>
+          <tr><td>throw</td><td>ইচ্ছাকৃতভাবে exception তৈরি করে ছুঁড়ে মারে</td><td>মেথডের ভেতরে</td></tr>
+          <tr><td>throws</td><td>মেথড ঘোষণা করে যে এখানে exception হতে পারে</td><td>মেথড নামের পাশে</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <h2>Basic Try-Catch-Finally</h2>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span class="code-lang">Java</span>
+      </div>
+      <pre><span class="kw">public class</span> <span class="cl">Test</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="cl">String</span>[] args) {
+        <span class="kw">try</span> {
+            <span class="kw">int</span> x = <span class="nm">10</span>;
+            <span class="kw">int</span> y = <span class="nm">0</span>;
+            <span class="kw">int</span> result = x / y; <span class="cm">// এখানে ArithmeticException হবে</span>
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"Result: "</span> + result);
+        } <span class="kw">catch</span> (<span class="cl">ArithmeticException</span> e) {
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"Exception: শূন্য দিয়ে ভাগ করা সম্ভব নয়।"</span>);
+        } <span class="kw">finally</span> {
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"প্রোগ্রামটি সফলভাবে সম্পন্ন হলো।"</span>);
+        }
+    }
+}</pre>
+    </div>
+    <div class="output">
+      <div class="output-label">Output</div>
+      Exception: শূন্য দিয়ে ভাগ করা সম্ভব নয়।<br>
+      প্রোগ্রামটি সফলভাবে সম্পন্ন হলো।
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <h2>Multiple Catch Block</h2>
+    </div>
+    <div class="callout callout-amber">
+      <span class="callout-icon">⚠️</span>
+      <p><strong>নিয়ম:</strong> সবসময় নির্দিষ্ট exception আগে, সাধারণ <code style="color:var(--keyword)">Exception</code> সবার শেষে লিখতে হয়। <strong>try ছাড়া catch হয় না।</strong></p>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span class="code-lang">Java</span>
+      </div>
+      <pre><span class="kw">public class</span> <span class="cl">MultipleCatchExample</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="cl">String</span>[] args) {
+        <span class="kw">try</span> {
+            <span class="kw">int</span>[] numbers = <span class="kw">new int</span>[<span class="nm">4</span>];
+            numbers[<span class="nm">10</span>] = <span class="nm">50</span>; <span class="cm">// ArrayIndexOutOfBoundsException</span>
+            <span class="kw">int</span> result = <span class="nm">10</span> / <span class="nm">0</span>; <span class="cm">// ArithmeticException</span>
+        }
+        <span class="kw">catch</span> (<span class="cl">ArithmeticException</span> e) {
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"ভুল: শূন্য দিয়ে ভাগ করা যাবে না!"</span>);
+        }
+        <span class="kw">catch</span> (<span class="cl">ArrayIndexOutOfBoundsException</span> e) {
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"ভুল: অ্যারের ঘরে এত জায়গা নেই!"</span>);
+        }
+        <span class="kw">catch</span> (<span class="cl">Exception</span> e) {
+            <span class="cm">// সবার বড় ভাই — যেকোনো ভুল ধরবে</span>
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"ভুল: অন্য কোনো সমস্যা হয়েছে।"</span>);
+        }
+        <span class="kw">finally</span> {
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"চেষ্টা শেষ হলো।"</span>);
+        }
+    }
+}</pre>
+    </div>
+  </div>
+
+  <!-- SECTION 6 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <h2>Throw vs Throws</h2>
+    </div>
+    <div class="diff-grid">
+      <div class="diff-card throw">
+        <div class="diff-label">throw</div>
+        <ul>
+          <li>মেথডের <strong>ভেতরে</strong> বসে</li>
+          <li>ভুল <strong>তৈরি করে</strong> ছুঁড়ে মারে</li>
+          <li>একবারে মাত্র <strong>১টি</strong> exception</li>
+          <li>Action — অ্যাকশন করে</li>
+        </ul>
+      </div>
+      <div class="diff-card throws">
+        <div class="diff-label">throws</div>
+        <ul>
+          <li>মেথড <strong>নামের পাশে</strong> বসে</li>
+          <li>ভুলের সম্ভাবনা <strong>ঘোষণা করে</strong></li>
+          <li>কমা দিয়ে <strong>একাধিক</strong> exception</li>
+          <li>Notice — সতর্কবার্তা দেয়</li>
+        </ul>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span class="code-lang">Java — Throw + Throws একসাথে</span>
+      </div>
+      <pre><span class="kw">public class</span> <span class="cl">ThrowsExample</span> {
+    <span class="cm">// throws দিয়ে সতর্ক করা হয়েছে</span>
+    <span class="kw">static void</span> <span class="mt">checkAge</span>(<span class="kw">int</span> age) <span class="kw">throws</span> <span class="cl">ArithmeticException</span> {
+        <span class="kw">if</span> (age &lt; <span class="nm">18</span>) {
+            <span class="cm">// throw দিয়ে exception ছুঁড়ে মারা</span>
+            <span class="kw">throw new</span> <span class="cl">ArithmeticException</span>(<span class="st">"ভোট দেওয়ার বয়স হয়নি!"</span>);
+        }
+        <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"ভোট দিতে পারবেন।"</span>);
+    }
+
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="cl">String</span>[] args) {
+        <span class="kw">try</span> {
+            <span class="mt">checkAge</span>(<span class="nm">15</span>);
+        } <span class="kw">catch</span> (<span class="cl">ArithmeticException</span> e) {
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"ধরা পড়েছে: "</span> + e.<span class="mt">getMessage</span>());
+        }
+    }
+}</pre>
+    </div>
+  </div>
+
+  <!-- SECTION 7 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">07</div>
+      <h2>Custom Exception Class</h2>
+    </div>
+    <p style="color:var(--text2); margin-bottom:16px;">যখন Java-র built-in exception দিয়ে কাজ হয় না, তখন <strong style="color:var(--text)">নিজের মতো Custom Exception</strong> বানানো যায় — <code style="color:var(--method)">extends Exception</code> ব্যবহার করে।</p>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span class="code-lang">Java — UnderAgeException (Custom Class)</span>
+      </div>
+      <pre><span class="cm">// ধাপ ১: Custom Exception Class তৈরি</span>
+<span class="kw">class</span> <span class="cl">UnderAgeException</span> <span class="kw">extends</span> <span class="cl">Exception</span> {
+    <span class="cl">UnderAgeException</span>(<span class="cl">String</span> msg) {
+        <span class="kw">super</span>(msg); <span class="cm">// মেসেজটি মেইন Exception ক্লাসে পাঠানো</span>
+    }
+}
+
+<span class="cm">// ধাপ ২: Logic Class</span>
+<span class="kw">class</span> <span class="cl">AgeCheck</span> {
+    <span class="kw">static void</span> <span class="mt">verify</span>(<span class="kw">int</span> age) <span class="kw">throws</span> <span class="cl">UnderAgeException</span> {
+        <span class="kw">if</span> (age &lt; <span class="nm">18</span>) {
+            <span class="kw">throw new</span> <span class="cl">UnderAgeException</span>(<span class="st">"Under Age Exception: অনুমতি নেই।"</span>);
+        } <span class="kw">else</span> {
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"অনুমতি দেওয়া হলো।"</span>);
+        }
+    }
+}
+
+<span class="cm">// ধাপ ৩: Main Class</span>
+<span class="kw">public class</span> <span class="cl">Main</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="cl">String</span>[] args) {
+        <span class="kw">try</span> {
+            <span class="cl">AgeCheck</span>.<span class="mt">verify</span>(<span class="nm">16</span>);
+        } <span class="kw">catch</span> (<span class="cl">UnderAgeException</span> e) {
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"Exception Occurred: "</span> + e.<span class="mt">getMessage</span>());
+        }
+    }
+}</pre>
+    </div>
+    <div class="output">
+      <div class="output-label">Output</div>
+      Exception Occurred: Under Age Exception: অনুমতি নেই।
+    </div>
+  </div>
+
+  <!-- SECTION 8 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">08</div>
+      <h2>Problem Solving — String Array থেকে যোগফল</h2>
+    </div>
+    <div class="callout callout-amber">
+      <span class="callout-icon">⚠️</span>
+      <p>যদি array তে <strong>"90A"</strong> এর মতো কিছু থাকে → <code style="color:var(--keyword)">NumberFormatException</code> হবে। <code style="color:var(--method)">Integer.parseInt()</code> দিয়ে String → int রূপান্তর করতে হয়।</p>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span class="code-lang">Java</span>
+      </div>
+      <pre><span class="kw">public class</span> <span class="cl">SumCalculation</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="cl">String</span>[] args) {
+        <span class="cl">String</span>[] arr = {<span class="st">"10"</span>, <span class="st">"20"</span>, <span class="st">"30"</span>, <span class="st">"40"</span>}; <span class="cm">// String array</span>
+        <span class="kw">int</span> sum = <span class="nm">0</span>;
+
+        <span class="kw">try</span> {
+            <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; arr.length; i++) {
+                sum += <span class="cl">Integer</span>.<span class="mt">parseInt</span>(arr[i]); <span class="cm">// String → int রূপান্তর</span>
+            }
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"মোট যোগফল: "</span> + sum);
+        } <span class="kw">catch</span> (<span class="cl">NumberFormatException</span> e) {
+            <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"ভুল: সংখ্যায় রূপান্তর করা যাচ্ছে না। "</span> + e.<span class="mt">getMessage</span>());
+        }
+    }
+}</pre>
+    </div>
+  </div>
+
+  <!-- SECTION 9 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">09</div>
+      <h2>User Input Validation — Loop + Try-Catch</h2>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span class="code-lang">Java</span>
+      </div>
+      <pre><span class="kw">import</span> java.util.<span class="cl">Scanner</span>;
+
+<span class="kw">public class</span> <span class="cl">Main</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="cl">String</span>[] args) {
+        <span class="cl">Scanner</span> input = <span class="kw">new</span> <span class="cl">Scanner</span>(<span class="cl">System</span>.in);
+
+        <span class="kw">while</span> (<span class="kw">true</span>) { <span class="cm">// যতক্ষণ সঠিক input না আসে</span>
+            <span class="kw">try</span> {
+                <span class="cl">System</span>.out.<span class="mt">print</span>(<span class="st">"প্রথম সংখ্যা দিন: "</span>);
+                <span class="kw">int</span> num1 = input.<span class="mt">nextInt</span>();
+
+                <span class="cl">System</span>.out.<span class="mt">print</span>(<span class="st">"দ্বিতীয় সংখ্যা দিন: "</span>);
+                <span class="kw">int</span> num2 = input.<span class="mt">nextInt</span>();
+
+                <span class="kw">int</span> result = num1 / num2;
+                <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"ফল: "</span> + result);
+                <span class="kw">break</span>; <span class="cm">// সব ঠিক থাকলে loop বন্ধ</span>
+
+            } <span class="kw">catch</span> (<span class="cl">Exception</span> e) {
+                <span class="cl">System</span>.out.<span class="mt">println</span>(<span class="st">"ভুল হয়েছে! আবার চেষ্টা করুন।"</span>);
+                input.<span class="mt">nextLine</span>(); <span class="cm">// buffer পরিষ্কার করা (খুব জরুরি!)</span>
+            }
+        }
+    }
+}</pre>
+    </div>
+  </div>
+
+  <!-- SECTION 10 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2>Letter Count Problem</h2>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span class="code-lang">Java</span>
+      </div>
+      <pre><span class="kw">public class</span> <span class="cl">LetterCount</span> {
+    <span class="kw">public static void</span> <span class="mt">main</span>(<span class="cl">String</span>[] args) {
+        <span class="cl">String</span> str = <span class="st">"Hello World"</span>.<span class="mt">toUpperCase</span>(); <span class="cm">// সব বড় হাতে</span>
+        <span class="kw">int</span>[] count = <span class="kw">new int</span>[<span class="nm">26</span>]; <span class="cm">// A-Z এর জন্য ২৬ ঘর</span>
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; str.<span class="mt">length</span>(); i++) {
+            <span class="kw">char</span> ch = str.<span class="mt">charAt</span>(i);
+            <span class="kw">if</span> (ch &gt;= <span class="st">'A'</span> &amp;&amp; ch &lt;= <span class="st">'Z'</span>) {
+                count[ch - <span class="st">'A'</span>]++; <span class="cm">// ASCII বিয়োগ করে index বের করা</span>
+            }
+        }
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">26</span>; i++) {
+            <span class="kw">if</span> (count[i] &gt; <span class="nm">0</span>) {
+                <span class="cl">System</span>.out.<span class="mt">println</span>((<span class="kw">char</span>)(i + <span class="st">'A'</span>) + <span class="st">" = "</span> + count[i]);
+            }
+        }
+    }
+}</pre>
+    </div>
+    <div class="output">
+      <div class="output-label">Output</div>
+      D = 1 &nbsp;|&nbsp; E = 1 &nbsp;|&nbsp; H = 1 &nbsp;|&nbsp; L = 3 &nbsp;|&nbsp; O = 2 &nbsp;|&nbsp; R = 1 &nbsp;|&nbsp; W = 1
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SUMMARY -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">📋</div>
+      <h2>সারসংক্ষেপ</h2>
+    </div>
+    <div class="table-wrap summary-table">
+      <table>
+        <thead><tr><th>বিষয়</th><th>মূল কথা</th></tr></thead>
+        <tbody>
+          <tr><td>Exception</td><td>Runtime এ ঘটা অস্বাভাবিক ঘটনা</td></tr>
+          <tr><td>try-catch</td><td>ভুল ধরার মূল পদ্ধতি</td></tr>
+          <tr><td>finally</td><td>সবসময় চলে — resource বন্ধ করতে ব্যবহার</td></tr>
+          <tr><td>throw</td><td>নিজে exception তৈরি করে ছুঁড়ে মারা</td></tr>
+          <tr><td>throws</td><td>মেথড থেকে exception পাস করার ঘোষণা</td></tr>
+          <tr><td>Custom Exception</td><td>extends Exception দিয়ে নিজের ক্লাস বানানো</td></tr>
+          <tr><td>Integer.parseInt()</td><td>String থেকে int এ রূপান্তর</td></tr>
+          <tr><td>input.nextLine()</td><td>Loop এ catch এর পর buffer clear করা</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CT BANNER -->
+  <div class="ct-banner">
+    <div class="ct-icon">🎯</div>
+    <div>
+      <h3>CT-2 এর জন্য অবশ্যই মনে রাখো</h3>
+      <p>Exception এর নামগুলো &nbsp;•&nbsp; throw vs throws এর পার্থক্য &nbsp;•&nbsp; Custom Exception Class কীভাবে বানাতে হয় &nbsp;•&nbsp; Multiple catch এর নিয়ম (নির্দিষ্ট আগে, Exception সবার শেষে)</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Java Exception Handling — সম্পূর্ণ নোট &nbsp;•&nbsp; Tutorial 140, 141, 142
+</div>
+
+</body>
+</html>
